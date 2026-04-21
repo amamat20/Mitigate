@@ -1,0 +1,60 @@
+services:
+  web:
+    image: php:8.2-apache
+    container_name: php_apache
+    ports:
+      - "8080:80"
+    volumes:
+      - ./src:/var/www/html
+    depends_on:
+      - python_api
+    networks:
+      - app_net
+
+  python_api:
+    build:
+      context: ./python
+      dockerfile: Dockerfile
+    container_name: python_service
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./src:/app/src 
+    networks:
+      - app_net
+
+  db:
+    image: mysql:5.7
+    container_name: mysql_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_mahasiswa
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+    volumes:
+      - db_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    networks:
+      - app_net
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: phpmyadmin
+    restart: always
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+    depends_on:
+      - db
+    networks:
+      - app_net
+
+volumes:
+  db_data:
+
+networks:
+  app_net:
